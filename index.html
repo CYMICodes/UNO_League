@@ -83,6 +83,7 @@
 
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
   .entry { display: grid; grid-template-columns: minmax(100px, 160px) 110px; gap: 8px 12px; align-items: center; }
+  .trophy { font-size: .85em; letter-spacing: -1px; }
   .msg-ok { color: var(--ok); } .msg-bad { color: var(--bad); }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 16px; }
   .linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; }
@@ -138,6 +139,7 @@
       <tbody id="lb-rows"></tbody>
     </table></div>
     <p class="note">Total Points adds up every score plus 100 for each of the 18 weeks not played yet, same as the league workbook. Lowest total leads.</p>
+    <p class="note">🏆 Past league champion (one trophy per title)</p>
   </section>
 
   <section id="season">
@@ -199,6 +201,8 @@
 const CONFIG = { owner: '', repo: '', branch: 'main', path: 'scores.json' };
 const SCHEDULE = [[["Mari Jo","Jill","Tammy","Monica"],["Marcy","Lowe","Feldmann","Kait"],["Jacob","Mautino","McCoy","Davis"],["Greg","Jason","Joe"],["Courtney","Amanda","Becky"]],[["Tammy","Lowe","Feldmann","Davis"],["Mautino","Becky","Jason","Amanda"],["Marcy","Jill","Courtney","McCoy"],["Mari Jo","Kait","Monica"],["Greg","Joe","Jacob"]],[["Davis","Kait","Jill","Jason"],["Lowe","Feldmann","Becky","McCoy"],["Tammy","Greg","Jacob","Courtney"],["Mautino","Monica","Amanda"],["Joe","Mari Jo","Marcy"]],[["Courtney","Lowe","Joe","Greg"],["Davis","Jacob","Amanda","Mautino"],["Mari Jo","Monica","Marcy","Kait"],["Becky","Jill","McCoy"],["Jason","Tammy","Feldmann"]],[["Monica","Joe","Jill","Mautino"],["Greg","Amanda","Lowe","Davis"],["Becky","Jason","Jacob","Feldmann"],["Mari Jo","McCoy","Marcy"],["Tammy","Courtney","Kait"]],[["Mari Jo","Davis","Feldmann","Monica"],["Joe","Lowe","Marcy","Mautino"],["Amanda","Kait","Jason","Jacob"],["Tammy","Jill","Becky"],["Courtney","Greg","McCoy"]],[["Joe","Mautino","Becky","Lowe"],["Jason","Marcy","Courtney","Kait"],["Tammy","Davis","Jacob","McCoy"],["Amanda","Mari Jo","Feldmann"],["Greg","Jill","Monica"]],[["Amanda","Jacob","Mari Jo","Becky"],["Kait","Joe","Marcy","Feldmann"],["Monica","Jason","McCoy","Jill"],["Greg","Mautino","Tammy"],["Courtney","Davis","Lowe"]],[["Kait","Lowe","Courtney","Davis"],["Becky","Monica","McCoy","Greg"],["Mari Jo","Marcy","Joe","Jacob"],["Amanda","Tammy","Feldmann"],["Jill","Jason","Mautino"]],[["Jason","Courtney","Mari Jo","Joe"],["Jacob","Marcy","Tammy","Feldmann"],["Kait","Monica","Jill","Davis"],["Greg","Lowe","Mautino"],["McCoy","Amanda","Becky"]],[["Kait","Greg","McCoy","Monica"],["Amanda","Becky","Lowe","Jill"],["Courtney","Marcy","Feldmann","Mari Jo"],["Mautino","Tammy","Davis"],["Jason","Joe","Jacob"]],[["Jason","Joe","Becky","Feldmann"],["Kait","Mautino","Jacob","Tammy"],["McCoy","Lowe","Monica","Amanda"],["Davis","Greg","Courtney"],["Jill","Mari Jo","Marcy"]],[["Mari Jo","Greg","Jill","Jacob"],["Becky","Davis","Monica","Courtney"],["Kait","Jason","Joe","McCoy"],["Lowe","Mautino","Amanda"],["Marcy","Tammy","Feldmann"]],[["Amanda","McCoy","Mautino","Feldmann"],["Mari Jo","Lowe","Jill","Joe"],["Greg","Marcy","Davis","Monica"],["Becky","Jacob","Tammy"],["Jason","Courtney","Kait"]],[["Mari Jo","Jacob","Marcy","Monica"],["Joe","Becky","Jason","Lowe"],["Amanda","Jill","Mautino","Davis"],["Tammy","Kait","Courtney"],["Feldmann","Greg","McCoy"]],[["Becky","Kait","Jacob","Greg"],["Mari Jo","Jason","Courtney","Mautino"],["Tammy","McCoy","Lowe","Amanda"],["Feldmann","Joe","Marcy"],["Davis","Jill","Monica"]],[["Feldmann","Jason","Mari Jo","Mautino"],["Amanda","Courtney","Joe","Tammy"],["Becky","Greg","Marcy","McCoy"],["Jacob","Monica","Kait"],["Jill","Davis","Lowe"]],[["Lowe","Monica","Amanda","Davis"],["Becky","Tammy","Jacob","Kait"],["Greg","Jill","Mari Jo","Courtney"],["Joe","Marcy","McCoy"],["Feldmann","Jason","Mautino"]]]; // [week][game] -> players, from UNO_Schedule_2027
 const WEEKS = SCHEDULE.length;
+// Past league champions: name -> number of titles (shown as trophies next to their name)
+const CHAMPIONS = { 'McCoy': 2 };
 
 (function detectRepo() {
   const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
@@ -215,6 +219,12 @@ try { me = localStorage.getItem('uno-me') || ''; token = localStorage.getItem('u
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const nameEl = (p, cls) => {
+  const s = el('span', cls || ''); s.append(p);
+  const n = CHAMPIONS[p] || 0;
+  if (n) { const t = el('span', 'trophy', '\u{1F3C6}'.repeat(n)); t.title = `${n}-time league champion`; t.setAttribute('aria-label', `${n}-time league champion`); s.append(' ', t); }
+  return s;
+};
 const players = [...new Set(SCHEDULE.flat(2))].sort((a, b) => a.localeCompare(b));
 const cur = () => Math.min(WEEKS, Math.max(1, Number(data.currentWeek) || 1));
 const vw = () => viewWeek || cur();
@@ -311,7 +321,7 @@ function render() {
   // leaderboard
   $('lb-rows').replaceChildren(...lb.map((r) => {
     const tr = el('tr', r.player === me ? 'me' : '');
-    tr.append(el('td', 'num', String(r.rank)), el('td', '', r.player), el('td', 'num', String(r.total)),
+    tr.append(el('td', 'num', String(r.rank)), (() => { const td = el('td'); td.append(nameEl(r.player)); return td; })(), el('td', 'num', String(r.total)),
       el('td', 'num', r.avg === null ? '—' : r.avg.toFixed(1)), el('td', 'num', String(r.played)), el('td', 'num', String(r.wins)));
     return tr;
   }));
