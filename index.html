@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNO League, Season 3</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🃏</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #d72600; --yellow: #e8c400; --green: #379711; --blue: #0956bf; --wild: #23252b;
+    --bg: #eef0f3; --panel: #ffffff; --ink: #1c1f26; --muted: #5d6470; --line: #d9dde3;
+    --ok: #2f7d12; --warn: #b85c00; --bad: #b3261e; --me: #fff3b0;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15171c; --panel: #1f2229; --ink: #eceef2; --muted: #a1a8b3; --line: #343842;
+      --ok: #7fc95b; --warn: #f0a04b; --bad: #ff8a80; --me: #4a4216; --wild: #000000;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Rubik, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 18px 60px; display: flex; flex-direction: column; gap: 40px; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 800; line-height: 1; margin: 0; letter-spacing: -0.02em; }
+  h1 .uno { display: inline-block; background: var(--red); color: #fff; padding: 2px 14px 6px; border-radius: 14px; transform: rotate(-4deg); margin-right: 8px; box-shadow: 4px 4px 0 var(--yellow); }
+  h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+  .lede { color: var(--muted); margin: 14px 0 0; max-width: 65ch; }
+  .lede b { color: var(--ink); font-weight: 500; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .note { color: var(--muted); font-size: .85rem; margin: 0; }
+  label.small { font-size: .85rem; color: var(--muted); }
+  select, input, button { font: inherit; color: var(--ink); }
+  select, input[type=number], input[type=password] { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+  button { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 500; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  section { display: flex; flex-direction: column; gap: 16px; }
+  .tag { font-size: .8rem; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 10px; }
+
+  /* game cards styled like UNO cards */
+  .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .card { position: relative; border-radius: 16px; padding: 12px; color: #fff; min-height: 220px; display: flex; flex-direction: column; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+  .card.c1 { background: var(--red); } .card.c2 { background: var(--yellow); color: #1c1f26; }
+  .card.c3 { background: var(--green); } .card.c4 { background: var(--blue); } .card.c5 { background: var(--wild); }
+  .card .corner { font-weight: 800; font-size: 1.6rem; line-height: 1; }
+  .card .face { flex: 1; margin-top: 8px; background: var(--panel); color: var(--ink); border-radius: 50% / 18%; padding: 18px 14px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .card .status { font-size: .8rem; margin-top: 8px; font-weight: 500; }
+  .plist { list-style: none; margin: 0; padding: 0; }
+  .plist li { display: flex; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 6px; }
+  .plist li.me { background: var(--me); font-weight: 500; }
+  .plist li.win .pts { color: var(--ok); font-weight: 700; }
+  .pts { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+  .resched { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .rcard { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--warn); border-radius: 10px; padding: 10px 12px; }
+  .rcard h3 { font-size: .95rem; margin: 0 0 6px; font-weight: 500; }
+
+  .tablewrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  thead th { font-size: .82rem; color: var(--muted); font-weight: 500; }
+  tbody tr:last-child > * { border-bottom: 0; }
+  .num { text-align: right; }
+  tr.me > * { background: var(--me); font-weight: 500; }
+  .lb tbody tr:nth-child(1) td:first-child { color: var(--red); font-weight: 800; }
+  .grid td { vertical-align: top; font-size: .85rem; line-height: 1.45; }
+  .grid tbody tr { cursor: pointer; }
+  .grid tbody tr:hover th { text-decoration: underline; }
+  .grid td.played { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .grid td.late { background: color-mix(in srgb, var(--warn) 18%, transparent); }
+  .grid tr.current > * { box-shadow: inset 0 2px 0 var(--ink), inset 0 -2px 0 var(--ink); }
+  .grid .mename { background: var(--me); border-radius: 4px; padding: 0 3px; font-weight: 500; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: .85rem; color: var(--muted); }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line); }
+  .sw.played { background: color-mix(in srgb, var(--ok) 35%, transparent); }
+  .sw.late { background: color-mix(in srgb, var(--warn) 40%, transparent); }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .entry { display: grid; grid-template-columns: minmax(100px, 160px) 110px; gap: 8px 12px; align-items: center; }
+  .msg-ok { color: var(--ok); } .msg-bad { color: var(--bad); }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); padding-top: 16px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; }
+  [hidden] { display: none !important; }
+  @media print { #commish, footer, .navbtns, #find-me { display: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="uno">UNO</span>League</h1>
+    <p class="lede" id="lede">Loading the latest scores…</p>
+  </header>
+
+  <div class="row" id="find-me">
+    <label class="small" for="me-pick">Show my games</label>
+    <select id="me-pick"><option value="">Everyone</option></select>
+  </div>
+
+  <section id="this-week">
+    <div class="head">
+      <div class="row"><h2>Games of the week: week <span id="vw">1</span></h2><span class="tag" id="vw-tag">Current week</span></div>
+      <div class="row navbtns">
+        <button id="prev" type="button">Previous</button>
+        <select id="wk-pick" aria-label="Pick a week"></select>
+        <button id="next" type="button">Next</button>
+        <button id="now" type="button">This week</button>
+      </div>
+    </div>
+    <div class="games" id="games"></div>
+    <p class="note">Scores are cards left in hand, so lower is better. The winner scores 0.</p>
+  </section>
+
+  <section id="my-season" hidden>
+    <h2>My season: <span id="me-name"></span></h2>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Week</th><th>Game</th><th>Playing with</th><th class="num">My score</th></tr></thead>
+      <tbody id="my-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="reschedule">
+    <h2>Reschedule</h2>
+    <p class="note">Games from earlier weeks that still need to be played.</p>
+    <div class="resched" id="resched"></div>
+    <p class="note" id="resched-empty" hidden>Nothing to reschedule. Everyone is caught up.</p>
+  </section>
+
+  <section id="leaderboard">
+    <h2>Leaderboard</h2>
+    <div class="tablewrap"><table class="lb">
+      <thead><tr><th class="num">#</th><th>Player</th><th class="num">Total Points</th><th class="num">Avg Score/game</th><th class="num">Games Played</th><th class="num">Wins</th></tr></thead>
+      <tbody id="lb-rows"></tbody>
+    </table></div>
+    <p class="note">Total Points adds up every score plus 100 for each of the 18 weeks not played yet, same as the league workbook. Lowest total leads.</p>
+  </section>
+
+  <section id="season">
+    <div class="head">
+      <h2>Full season schedule</h2>
+      <div class="legend"><span><span class="sw played"></span>Played</span><span><span class="sw late"></span>Needs rescheduling</span><span><span class="sw"></span>Not played yet</span></div>
+    </div>
+    <p class="note">Tap a week to see its games above.</p>
+    <div class="tablewrap"><table class="grid">
+      <thead><tr><th>Week</th><th>Game 1</th><th>Game 2</th><th>Game 3</th><th>Game 4</th><th>Game 5</th></tr></thead>
+      <tbody id="grid-rows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="commish" hidden>
+    <div class="head"><h2>Commissioner</h2><button class="linkbtn" id="signout" type="button">Sign out</button></div>
+
+    <div class="panel" id="signin">
+      <p class="note">Paste your GitHub access token to edit scores. It stays in this browser only.</p>
+      <div class="row">
+        <input type="password" id="token" placeholder="github_pat_…" autocomplete="off" style="min-width: 260px; flex: 1;">
+        <label class="small"><input type="checkbox" id="remember" checked> Remember on this device</label>
+        <button class="primary" id="unlock" type="button">Unlock</button>
+      </div>
+      <p class="note msg-bad" id="signin-msg" hidden></p>
+    </div>
+
+    <div id="tools" hidden>
+      <div class="panel">
+        <div class="row">
+          <label class="small" for="cur-pick">Current week</label>
+          <select id="cur-pick"></select>
+          <button class="primary" id="cur-save" type="button">Set current week</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-top: 12px;">
+        <div class="row">
+          <label class="small" for="ent-week">Enter scores for</label>
+          <select id="ent-week"></select>
+          <select id="ent-game"></select>
+        </div>
+        <div class="entry" id="entry"></div>
+        <p class="note">Winner gets 0. Leave a box blank if that player hasn't played yet. Clearing a box removes the score.</p>
+        <div class="row"><button class="primary" id="ent-save" type="button">Save scores</button></div>
+      </div>
+      <p class="note" id="save-msg" hidden></p>
+    </div>
+  </section>
+
+  <footer>
+    <span id="updated">Season 3</span>
+    <button class="linkbtn" id="open-commish" type="button">Commissioner</button>
+  </footer>
+</div>
+
+<script>
+// ---------- settings ----------
+// Leave owner/repo blank to detect them from the GitHub Pages address (owner.github.io/repo).
+const CONFIG = { owner: '', repo: '', branch: 'main', path: 'scores.json' };
+const SCHEDULE = [[["Mari Jo","Jill","Tammy","Monica"],["Marcy","Lowe","Feldmann","Kait"],["Jacob","Mautino","McCoy","Davis"],["Greg","Jason","Joe"],["Courtney","Amanda","Becky"]],[["Tammy","Lowe","Feldmann","Davis"],["Mautino","Becky","Jason","Amanda"],["Marcy","Jill","Courtney","McCoy"],["Mari Jo","Kait","Monica"],["Greg","Joe","Jacob"]],[["Davis","Kait","Jill","Jason"],["Lowe","Feldmann","Becky","McCoy"],["Tammy","Greg","Jacob","Courtney"],["Mautino","Monica","Amanda"],["Joe","Mari Jo","Marcy"]],[["Courtney","Lowe","Joe","Greg"],["Davis","Jacob","Amanda","Mautino"],["Mari Jo","Monica","Marcy","Kait"],["Becky","Jill","McCoy"],["Jason","Tammy","Feldmann"]],[["Monica","Joe","Jill","Mautino"],["Greg","Amanda","Lowe","Davis"],["Becky","Jason","Jacob","Feldmann"],["Mari Jo","McCoy","Marcy"],["Tammy","Courtney","Kait"]],[["Mari Jo","Davis","Feldmann","Monica"],["Joe","Lowe","Marcy","Mautino"],["Amanda","Kait","Jason","Jacob"],["Tammy","Jill","Becky"],["Courtney","Greg","McCoy"]],[["Joe","Mautino","Becky","Lowe"],["Jason","Marcy","Courtney","Kait"],["Tammy","Davis","Jacob","McCoy"],["Amanda","Mari Jo","Feldmann"],["Greg","Jill","Monica"]],[["Amanda","Jacob","Mari Jo","Becky"],["Kait","Joe","Marcy","Feldmann"],["Monica","Jason","McCoy","Jill"],["Greg","Mautino","Tammy"],["Courtney","Davis","Lowe"]],[["Kait","Lowe","Courtney","Davis"],["Becky","Monica","McCoy","Greg"],["Mari Jo","Marcy","Joe","Jacob"],["Amanda","Tammy","Feldmann"],["Jill","Jason","Mautino"]],[["Jason","Courtney","Mari Jo","Joe"],["Jacob","Marcy","Tammy","Feldmann"],["Kait","Monica","Jill","Davis"],["Greg","Lowe","Mautino"],["McCoy","Amanda","Becky"]],[["Kait","Greg","McCoy","Monica"],["Amanda","Becky","Lowe","Jill"],["Courtney","Marcy","Feldmann","Mari Jo"],["Mautino","Tammy","Davis"],["Jason","Joe","Jacob"]],[["Jason","Joe","Becky","Feldmann"],["Kait","Mautino","Jacob","Tammy"],["McCoy","Lowe","Monica","Amanda"],["Davis","Greg","Courtney"],["Jill","Mari Jo","Marcy"]],[["Mari Jo","Greg","Jill","Jacob"],["Becky","Davis","Monica","Courtney"],["Kait","Jason","Joe","McCoy"],["Lowe","Mautino","Amanda"],["Marcy","Tammy","Feldmann"]],[["Amanda","McCoy","Mautino","Feldmann"],["Mari Jo","Lowe","Jill","Joe"],["Greg","Marcy","Davis","Monica"],["Becky","Jacob","Tammy"],["Jason","Courtney","Kait"]],[["Mari Jo","Jacob","Marcy","Monica"],["Joe","Becky","Jason","Lowe"],["Amanda","Jill","Mautino","Davis"],["Tammy","Kait","Courtney"],["Feldmann","Greg","McCoy"]],[["Becky","Kait","Jacob","Greg"],["Mari Jo","Jason","Courtney","Mautino"],["Tammy","McCoy","Lowe","Amanda"],["Feldmann","Joe","Marcy"],["Davis","Jill","Monica"]],[["Feldmann","Jason","Mari Jo","Mautino"],["Amanda","Courtney","Joe","Tammy"],["Becky","Greg","Marcy","McCoy"],["Jacob","Monica","Kait"],["Jill","Davis","Lowe"]],[["Lowe","Monica","Amanda","Davis"],["Becky","Tammy","Jacob","Kait"],["Greg","Jill","Mari Jo","Courtney"],["Joe","Marcy","McCoy"],["Feldmann","Jason","Mautino"]]]; // [week][game] -> players, from UNO_Schedule_2027
+const WEEKS = SCHEDULE.length;
+
+(function detectRepo() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (m && !CONFIG.owner) CONFIG.owner = m[1];
+  if (m && !CONFIG.repo) CONFIG.repo = location.pathname.split('/').filter(Boolean)[0] || (m[1] + '.github.io');
+})();
+
+// ---------- state ----------
+let data = { currentWeek: 1, scores: {} };
+let viewWeek = null;
+let me = '';
+let token = '';
+try { me = localStorage.getItem('uno-me') || ''; token = localStorage.getItem('uno-token') || ''; } catch (e) {}
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const players = [...new Set(SCHEDULE.flat(2))].sort((a, b) => a.localeCompare(b));
+const cur = () => Math.min(WEEKS, Math.max(1, Number(data.currentWeek) || 1));
+const vw = () => viewWeek || cur();
+const score = (w, p) => { const v = data.scores?.[w]?.[p]; return v === undefined || v === null || v === '' ? undefined : Number(v); };
+const status = (w, ps) => ps.every((p) => score(w, p) !== undefined) ? 'played' : (w < cur() ? 'late' : 'open');
+const fmtPts = (v) => v === undefined ? '—' : v === 0 ? '0 · win' : String(v);
+
+function weekOptions(sel) {
+  sel.replaceChildren(...SCHEDULE.map((_, i) => new Option(`Week ${i + 1}`, String(i + 1))));
+}
+
+// ---------- calculations ----------
+function leaderboard() {
+  const rows = players.map((p) => {
+    const mine = [];
+    for (let w = 1; w <= WEEKS; w++) { const s = score(w, p); if (s !== undefined) mine.push(s); }
+    const pts = mine.reduce((a, b) => a + b, 0);
+    return { player: p, total: pts + 100 * (WEEKS - mine.length), avg: mine.length ? pts / mine.length : null, played: mine.length, wins: mine.filter((x) => x === 0).length };
+  });
+  rows.sort((a, b) => a.total - b.total || (a.avg ?? 999) - (b.avg ?? 999) || a.player.localeCompare(b.player));
+  rows.forEach((r, i) => { r.rank = i && rows[i - 1].total === r.total ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+function rescheduleList() {
+  const out = [];
+  for (let w = 1; w < cur(); w++) SCHEDULE[w - 1].forEach((ps, gi) => {
+    const missing = ps.filter((p) => score(w, p) === undefined);
+    if (missing.length) out.push({ week: w, game: gi + 1, players: ps, missing });
+  });
+  return out;
+}
+
+// ---------- render ----------
+function render() {
+  const lb = leaderboard(), rs = rescheduleList(), anyScores = lb.some((r) => r.played);
+  // headline
+  const lede = $('lede'); lede.replaceChildren();
+  const b = (t) => el('b', '', t);
+  lede.append('We\u2019re in week ', b(String(cur())), ` of ${WEEKS}. `);
+  if (cur() > 1) lede.append(b(String(rs.length)), rs.length === 1 ? ' earlier game still needs to be played. ' : ' earlier games still need to be played. ');
+  if (anyScores) lede.append('Leading the table: ', b(lb[0].player), '.'); else lede.append('No scores are in yet, so everyone is tied.');
+
+  // week view
+  const w = vw();
+  $('vw').textContent = String(w);
+  $('vw-tag').textContent = w === cur() ? 'Current week' : w < cur() ? 'Past week' : 'Coming up';
+  if (document.activeElement !== $('wk-pick')) $('wk-pick').value = String(w);
+  $('games').replaceChildren(...SCHEDULE[w - 1].map((ps, gi) => {
+    const card = el('div', `card c${gi + 1}`);
+    card.append(el('div', 'corner', String(gi + 1)));
+    const face = el('div', 'face');
+    const ul = el('ul', 'plist');
+    ps.forEach((p) => {
+      const s = score(w, p), li = el('li');
+      if (p === me) li.classList.add('me');
+      if (s === 0) li.classList.add('win');
+      li.append(el('span', '', p), el('span', 'pts', fmtPts(s)));
+      ul.append(li);
+    });
+    face.append(ul);
+    const st = status(w, ps);
+    card.append(face, el('div', 'status', `Game ${gi + 1} \u00b7 ${st === 'played' ? 'Played' : st === 'late' ? 'Needs rescheduling' : 'Not played yet'}`));
+    return card;
+  }));
+
+  // my season
+  $('my-season').hidden = !me;
+  $('me-name').textContent = me;
+  if (me) {
+    const rows = [];
+    SCHEDULE.forEach((games, wi) => games.forEach((ps, gi) => {
+      if (!ps.includes(me)) return;
+      const wk = wi + 1, s = score(wk, me), tr = el('tr');
+      if (wk === cur()) tr.classList.add('me');
+      tr.append(el('td', '', `Week ${wk}${wk === cur() ? ' (now)' : ''}`), el('td', '', `Game ${gi + 1}`),
+        el('td', '', ps.filter((p) => p !== me).join(', ')),
+        el('td', 'num', s === undefined ? (wk < cur() ? 'Reschedule' : '—') : fmtPts(s)));
+      rows.push(tr);
+    }));
+    $('my-rows').replaceChildren(...rows);
+  }
+
+  // reschedule
+  $('resched-empty').hidden = rs.length > 0;
+  $('resched').replaceChildren(...rs.map((r) => {
+    const c = el('div', 'rcard');
+    c.append(el('h3', '', `Week ${r.week}, game ${r.game}`));
+    const ul = el('ul', 'plist');
+    r.players.forEach((p) => { const li = el('li', p === me ? 'me' : ''); li.append(el('span', '', p), el('span', 'pts', fmtPts(score(r.week, p)))); ul.append(li); });
+    c.append(ul);
+    return c;
+  }));
+
+  // leaderboard
+  $('lb-rows').replaceChildren(...lb.map((r) => {
+    const tr = el('tr', r.player === me ? 'me' : '');
+    tr.append(el('td', 'num', String(r.rank)), el('td', '', r.player), el('td', 'num', String(r.total)),
+      el('td', 'num', r.avg === null ? '—' : r.avg.toFixed(1)), el('td', 'num', String(r.played)), el('td', 'num', String(r.wins)));
+    return tr;
+  }));
+
+  // season grid
+  $('grid-rows').replaceChildren(...SCHEDULE.map((games, wi) => {
+    const wk = wi + 1, tr = el('tr', wk === cur() ? 'current' : '');
+    tr.append(el('th', '', wk === cur() ? `Week ${wk} \u25cf` : `Week ${wk}`));
+    games.forEach((ps) => {
+      const td = el('td', status(wk, ps) === 'open' ? '' : status(wk, ps));
+      ps.forEach((p, i) => { if (i) td.append(el('br')); td.append(el('span', p === me ? 'mename' : '', p)); });
+      tr.append(td);
+    });
+    tr.addEventListener('click', () => { viewWeek = wk; render(); $('this-week').scrollIntoView({ behavior: 'smooth' }); });
+    return tr;
+  }));
+
+  syncCommish(false);
+}
+
+// ---------- loading ----------
+async function load() {
+  try {
+    const res = await fetch(`${CONFIG.path}?t=${Date.now()}`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    data = normalize(await res.json());
+    $('updated').textContent = data.updatedAt ? `Season 3. Scores last updated ${new Date(data.updatedAt).toLocaleString()}` : 'Season 3';
+  } catch (e) {
+    $('updated').textContent = 'Couldn\u2019t load scores.json. Showing the schedule only.';
+  }
+  render();
+}
+function normalize(d) { return { currentWeek: Number(d?.currentWeek) || 1, scores: d?.scores || {}, updatedAt: d?.updatedAt || null }; }
+
+// ---------- controls ----------
+weekOptions($('wk-pick')); weekOptions($('cur-pick')); weekOptions($('ent-week'));
+$('ent-game').replaceChildren(...[1, 2, 3, 4, 5].map((g) => new Option(`Game ${g}`, String(g))));
+players.forEach((p) => $('me-pick').append(new Option(p, p)));
+$('me-pick').value = me;
+$('me-pick').addEventListener('change', (e) => { me = e.target.value; try { localStorage.setItem('uno-me', me); } catch (x) {} render(); });
+$('prev').addEventListener('click', () => { viewWeek = Math.max(1, vw() - 1); render(); });
+$('next').addEventListener('click', () => { viewWeek = Math.min(WEEKS, vw() + 1); render(); });
+$('now').addEventListener('click', () => { viewWeek = null; render(); });
+$('wk-pick').addEventListener('change', (e) => { viewWeek = Number(e.target.value); render(); });
+
+// ---------- commissioner (GitHub) ----------
+const api = (path, opts = {}) => fetch(`https://api.github.com/repos/${CONFIG.owner}/${CONFIG.repo}${path}`, {
+  ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${token}`, ...(opts.headers || {}) }
+});
+const b64encode = (s) => btoa(unescape(encodeURIComponent(s)));
+const b64decode = (s) => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+
+function showCommish() { $('commish').hidden = false; $('signin').hidden = !!token; $('tools').hidden = !token; }
+$('open-commish').addEventListener('click', () => { showCommish(); $('commish').scrollIntoView({ behavior: 'smooth' }); });
+$('signout').addEventListener('click', () => { token = ''; try { localStorage.removeItem('uno-token'); } catch (e) {} $('commish').hidden = true; });
+
+$('unlock').addEventListener('click', async () => {
+  const msg = $('signin-msg'); msg.hidden = true;
+  const t = $('token').value.trim();
+  if (!CONFIG.owner || !CONFIG.repo) { msg.textContent = 'Set owner and repo in CONFIG at the top of index.html.'; msg.hidden = false; return; }
+  token = t;
+  try {
+    const res = await api('');
+    const info = await res.json();
+    if (!res.ok || !info.permissions?.push) throw new Error();
+    if ($('remember').checked) { try { localStorage.setItem('uno-token', token); } catch (e) {} }
+    $('token').value = '';
+    showCommish(); syncCommish(true);
+  } catch (e) {
+    token = '';
+    msg.textContent = 'That token can\u2019t edit this repository. Check that it has Contents: Read and write access to it.';
+    msg.hidden = false;
+  }
+});
+
+let entryInit = false;
+function entryPlayers() { return SCHEDULE[Number($('ent-week').value) - 1][Number($('ent-game').value) - 1]; }
+function syncCommish(force) {
+  if (!entryInit) { $('ent-week').value = String(cur()); entryInit = true; force = true; }
+  if (document.activeElement !== $('cur-pick')) $('cur-pick').value = String(cur());
+  if (!force) return;
+  const w = Number($('ent-week').value);
+  $('entry').replaceChildren(...entryPlayers().flatMap((p) => {
+    const inp = el('input'); inp.type = 'number'; inp.min = '0'; inp.step = '1'; inp.inputMode = 'numeric'; inp.dataset.player = p;
+    inp.setAttribute('aria-label', `Score for ${p}`);
+    const s = score(w, p); inp.value = s === undefined ? '' : String(s);
+    return [el('span', '', p), inp];
+  }));
+}
+['ent-week', 'ent-game'].forEach((id) => $(id).addEventListener('change', () => { $('save-msg').hidden = true; syncCommish(true); }));
+
+async function saveRemote(change) {
+  const msg = $('save-msg'); msg.hidden = false; msg.className = 'note'; msg.textContent = 'Saving…';
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const got = await api(`/contents/${CONFIG.path}?ref=${CONFIG.branch}`);
+      if (!got.ok) throw new Error('read');
+      const file = await got.json();
+      const remote = normalize(JSON.parse(b64decode(file.content)));
+      change(remote);
+      remote.updatedAt = new Date().toISOString();
+      const put = await api(`/contents/${CONFIG.path}`, { method: 'PUT', body: JSON.stringify({
+        message: 'Update UNO scores', content: b64encode(JSON.stringify(remote, null, 2) + '\n'), sha: file.sha, branch: CONFIG.branch }) });
+      if (put.status === 409) continue; // file changed underneath; retry once with the latest copy
+      if (!put.ok) throw new Error('write');
+      data = remote; render(); syncCommish(true);
+      msg.className = 'note msg-ok'; msg.textContent = 'Saved. Everyone will see it in about a minute, once GitHub Pages refreshes.';
+      return;
+    }
+    throw new Error('conflict');
+  } catch (e) {
+    msg.className = 'note msg-bad'; msg.textContent = 'That wasn\u2019t saved. Check your connection and that your token is still valid.';
+  }
+}
+
+$('cur-save').addEventListener('click', () => { const w = Number($('cur-pick').value); viewWeek = null; saveRemote((d) => { d.currentWeek = w; }); });
+$('ent-save').addEventListener('click', () => {
+  const w = String(Number($('ent-week').value));
+  const inputs = [...$('entry').querySelectorAll('input')];
+  if (inputs.some((i) => i.value.trim() !== '' && !/^\d+$/.test(i.value.trim()))) {
+    const msg = $('save-msg'); msg.hidden = false; msg.className = 'note msg-bad'; msg.textContent = 'Scores need to be whole numbers, 0 or more.'; return;
+  }
+  saveRemote((d) => {
+    d.scores[w] = d.scores[w] || {};
+    inputs.forEach((i) => { const v = i.value.trim(); if (v === '') delete d.scores[w][i.dataset.player]; else d.scores[w][i.dataset.player] = Number(v); });
+    if (!Object.keys(d.scores[w]).length) delete d.scores[w];
+  });
+});
+
+if (token) showCommish();
+load();
+setInterval(load, 5 * 60 * 1000); // pick up new scores on open pages every 5 minutes
+</script>
+</body>
+</html>
