@@ -1,12 +1,5 @@
 {
   "currentWeek": 1,
-  "scores": {
-    "1": {
-      "Jacob": 0,
-      "Mautino": 0,
-      "McCoy": 0,
-      "Davis": 0
-    }
-  },
-  "updatedAt": "2026-11-30T21:17:56.473Z"
+  "scores": {},
+  "updatedAt": "2026-11-30T21:19:18.348Z"
 }
