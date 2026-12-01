@@ -1,5 +1,12 @@
 {
   "currentWeek": 1,
-  "scores": {},
-  "updatedAt": "2026-11-30T21:19:18.348Z"
+  "scores": {
+    "1": {
+      "Marcy": 15,
+      "Lowe": 8,
+      "Feldmann": 0,
+      "Kait": 13
+    }
+  },
+  "updatedAt": "2026-12-01T15:53:23.324Z"
 }
